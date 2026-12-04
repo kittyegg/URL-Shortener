@@ -16,7 +16,8 @@ namespace URL_Shortener.Services
             var claims = new List<Claim>() {
                 new(ClaimTypes.Name, user.Name),
                 new(ClaimTypes.Email, user.Email),
-                new(ClaimTypes.NameIdentifier, user.Id.ToString())
+                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new(ClaimTypes.Role, user.Role)
             };
             var jwt = new JwtSecurityToken(
                 expires: DateTime.UtcNow.Add(options.Value.Expires),
