@@ -16,6 +16,7 @@ namespace URL_Shortener.Controllers
         private readonly AppDbContext _db = db;
         private readonly Hashids _hashids = hashids;
 
+        // todo: добавить пагинацию
         [HttpGet("all")]
         public async Task<IActionResult> GetAll() =>
             Ok(await _db.ShortUrls.ToListAsync());
@@ -30,6 +31,7 @@ namespace URL_Shortener.Controllers
             return Ok(shortUrl);
         }
 
+        // todo: добавить пагинацию
         [HttpGet("by-user-id/{userId:int}")]
         public async Task<IActionResult> GetByUserIdAsync(int userId)
         {
@@ -68,7 +70,7 @@ namespace URL_Shortener.Controllers
                 return NotFound("Short URL not found");
 
             if (!User.CompareId(shortUrl.UserId))
-                throw new Exception("Not authorized");
+                return Forbid();
 
             if (!string.IsNullOrEmpty(dto.OriginalUrl))
                 shortUrl.OriginalUrl = dto.OriginalUrl;
@@ -95,7 +97,7 @@ namespace URL_Shortener.Controllers
                 return NotFound();
 
             if (!User.CompareId(shortUrl.UserId))
-                throw new Exception("Not authorized");
+                return Forbid();
 
             _db.ShortUrls.Remove(shortUrl);
 
