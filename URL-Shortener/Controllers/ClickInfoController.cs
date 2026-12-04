@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using URL_Shortener.Models;
-using URL_Shortener.DTO;
 
 namespace URL_Shortener.Controllers
 {
@@ -11,8 +9,8 @@ namespace URL_Shortener.Controllers
     {
         private readonly AppDbContext _db = db;
 
-        [HttpGet("{id:int}", Name = nameof(GetClickInfoByIdAsync))]
-        public async Task<IActionResult> GetClickInfoByIdAsync(int id)
+        [HttpGet("{id:long}", Name = nameof(GetClickInfoByIdAsync))]
+        public async Task<IActionResult> GetClickInfoByIdAsync(long id)
         {
             var clickInfo = await _db.ClickInfos.FindAsync(id);
             if (clickInfo == null)
@@ -21,12 +19,10 @@ namespace URL_Shortener.Controllers
             return Ok(clickInfo);
         }
 
-        [HttpGet("by-short-url/{shortUrlId:int}")]
-        public async Task<IActionResult> GetByShortUrlIdAsync(int shortUrlId)
+        [HttpGet("by-short-url/{shortUrlId:long}")]
+        public async Task<IActionResult> GetByShortUrlIdAsync(long shortUrlId)
         {
             var clickInfos = await _db.ClickInfos.Where(c => c.ShortUrlId == shortUrlId).ToListAsync();
-            if (clickInfos.Count == 0)
-                return NotFound();
 
             return Ok(clickInfos);
         }

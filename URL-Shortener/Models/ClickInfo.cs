@@ -2,8 +2,8 @@
 {
     public class ClickInfo
     {
-        public int Id { get; set; }
-        public int ShortUrlId { get; set; }
+        public long Id { get; set; }
+        public long ShortUrlId { get; set; }
         public DateTime ClickDateTime { get; set; } = DateTime.UtcNow;
     }
 }

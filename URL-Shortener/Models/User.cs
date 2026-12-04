@@ -2,7 +2,8 @@
 {
     public class User
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
+        public string Role { get; set; } = Enums.UserRoles.User;
         public string Name { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string HashedPassword { get; set; } = string.Empty;

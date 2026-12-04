@@ -5,7 +5,7 @@ using URL_Shortener.Models;
 using HashidsNet;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using URL_Shortener.Extensions;
+using URL_Shortener.Enums;
 
 namespace URL_Shortener.Controllers
 {
@@ -21,8 +21,8 @@ namespace URL_Shortener.Controllers
         public async Task<IActionResult> GetAll() =>
             Ok(await _db.ShortUrls.ToListAsync());
 
-        [HttpGet("{id:int}", Name = nameof(GetShortUrlByIdAsync))]
-        public async Task<IActionResult> GetShortUrlByIdAsync(int id)
+        [HttpGet("{id:long}", Name = nameof(GetShortUrlByIdAsync))]
+        public async Task<IActionResult> GetShortUrlByIdAsync(long id)
         {
             var shortUrl = await _db.ShortUrls.FindAsync(id);
             if (shortUrl == null)
@@ -32,8 +32,8 @@ namespace URL_Shortener.Controllers
         }
 
         // todo: добавить пагинацию
-        [HttpGet("by-user-id/{userId:int}")]
-        public async Task<IActionResult> GetByUserIdAsync(int userId)
+        [HttpGet("by-user-id/{userId:long}")]
+        public async Task<IActionResult> GetByUserIdAsync(long userId)
         {
             var shortUrls = await _db.ShortUrls.Where(s => s.UserId == userId).ToListAsync();
             if (shortUrls.Count == 0)
@@ -55,21 +55,22 @@ namespace URL_Shortener.Controllers
             };
             await _db.ShortUrls.AddAsync(shortUrl);
             await _db.SaveChangesAsync();
-            shortUrl.ShortCode = _hashids.Encode(shortUrl.Id);
+            shortUrl.ShortCode = _hashids.EncodeLong(shortUrl.Id);
             await _db.SaveChangesAsync();
 
             return CreatedAtRoute(nameof(GetShortUrlByIdAsync), new { id = shortUrl.Id }, shortUrl);
         }
 
-        [HttpPatch("{id:int}")]
+        [HttpPatch("{id:long}")]
         [Authorize]
-        public async Task<IActionResult> UpdateShortUrlAsync(int id, UpdateShortUrlDto dto)
+        public async Task<IActionResult> UpdateShortUrlAsync(long id, UpdateShortUrlDto dto)
         {
             var shortUrl = await _db.ShortUrls.FindAsync(id);
             if (shortUrl == null)
                 return NotFound("Short URL not found");
 
-            if (!User.CompareId(shortUrl.UserId))
+            if (User.FindFirstValue(ClaimTypes.Role) != UserRoles.Admin ||
+                !long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out long userId) || userId != shortUrl.UserId)
                 return Forbid();
 
             if (!string.IsNullOrEmpty(dto.OriginalUrl))
@@ -88,23 +89,21 @@ namespace URL_Shortener.Controllers
             return Ok(shortUrl);
         }
 
-        [HttpDelete("{id:int}")]
+        [HttpDelete("{id:long}")]
         [Authorize]
-        public async Task<IActionResult> DeleteShortUrlByIdAsync(int id)
+        public async Task<IActionResult> DeleteShortUrlByIdAsync(long id)
         {
             var shortUrl = await _db.ShortUrls.FindAsync(id);
             if (shortUrl == null)
                 return NotFound();
 
-            if (!User.CompareId(shortUrl.UserId))
+            if (User.FindFirstValue(ClaimTypes.Role) != UserRoles.Admin ||
+                !long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out long userId) || userId != shortUrl.UserId)
                 return Forbid();
 
             _db.ShortUrls.Remove(shortUrl);
 
-            var clickInfos = _db.ClickInfos.Where(c => c.ShortUrlId == id);
-            if (clickInfos != null)
-                _db.ClickInfos.RemoveRange(clickInfos);
-
+            await _db.ClickInfos.Where(c => c.ShortUrlId == id).ExecuteDeleteAsync();
             await _db.SaveChangesAsync();
 
             return NoContent();
