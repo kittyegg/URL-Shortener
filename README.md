@@ -34,6 +34,10 @@ POSTGRES_DB=appdb
 
 JWT_SECRET_KEY=mysecretkeyqwertyuiopasdfghjklzxcvbnm
 JWT_EXPIRES=00:01:00
+
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin
+ADMIN_EMAIL=admin@example.com
 ```
 
 ### Настройка `docker-compose.yml`
@@ -57,6 +61,9 @@ services:
       ConnectionStrings__DefaultConnection: Host=db;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       AuthSettings__SecretKey: ${JWT_SECRET_KEY}
       AuthSettings__Expires: "${JWT_EXPIRES}"
+      Admin__Username: ${ADMIN_USERNAME}
+      Admin__Password: ${ADMIN_PASSWORD}
+      Admin__Email: ${ADMIN_EMAIL}
 
   db:
     image: postgres:17
