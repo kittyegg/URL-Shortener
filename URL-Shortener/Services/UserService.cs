@@ -17,7 +17,9 @@ namespace URL_Shortener.Services
             var user = new User()
             {
                 Name = userName,
-                Email = email
+                Email = email,
+                RegisterDate = DateTime.UtcNow,
+                LastLoginDate = DateTime.UtcNow,
             };
             user.HashedPassword = new PasswordHasher<User>().HashPassword(user, password);
 
@@ -35,6 +37,9 @@ namespace URL_Shortener.Services
             var res = new PasswordHasher<User>().VerifyHashedPassword(user, user.HashedPassword, password);
             if (res == PasswordVerificationResult.Failed)
                 throw new Exception("Incorrect password.");
+
+            user.LastLoginDate = DateTime.UtcNow;
+            await _db.SaveChangesAsync(cancellationToken);
 
             return _jwtService.GenerateToken(user);
         }
