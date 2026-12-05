@@ -36,8 +36,6 @@ namespace URL_Shortener.Controllers
         public async Task<IActionResult> GetByUserIdAsync(long userId)
         {
             var shortUrls = await _db.ShortUrls.Where(s => s.UserId == userId).ToListAsync();
-            if (shortUrls.Count == 0)
-                return NotFound();
 
             return Ok(shortUrls);
         }
@@ -69,8 +67,7 @@ namespace URL_Shortener.Controllers
             if (shortUrl == null)
                 return NotFound("Short URL not found");
 
-            if (User.FindFirstValue(ClaimTypes.Role) != UserRoles.Admin ||
-                !long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out long userId) || userId != shortUrl.UserId)
+            if (!User.IsAdminOrOwner(shortUrl.UserId))
                 return Forbid();
 
             if (!string.IsNullOrEmpty(dto.OriginalUrl))
@@ -97,8 +94,7 @@ namespace URL_Shortener.Controllers
             if (shortUrl == null)
                 return NotFound();
 
-            if (User.FindFirstValue(ClaimTypes.Role) != UserRoles.Admin ||
-                !long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out long userId) || userId != shortUrl.UserId)
+            if (!User.IsAdminOrOwner(shortUrl.UserId))
                 return Forbid();
 
             _db.ShortUrls.Remove(shortUrl);
