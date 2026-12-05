@@ -4,8 +4,11 @@ using URL_Shortener;
 using URL_Shortener.Services;
 using URL_Shortener.Settings;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi;
 using System.Text;
+using URL_Shortener.Models;
+using URL_Shortener.Enums;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +77,22 @@ using (var scope = app.Services.CreateScope())
 
     var retry = db.Database.CreateExecutionStrategy();
     retry.Execute(db.Database.Migrate);
+
+    var admin = db.Users.FirstOrDefault(u => u.Role == UserRoles.Admin);
+    if (admin == null)
+    {
+        var adminSettings = builder.Configuration.GetSection("Admin");
+        admin = new User
+        {
+            Name = adminSettings.GetValue<string>("Username")!,
+            Email = adminSettings.GetValue<string>("Email")!,
+            Role = UserRoles.Admin,
+            RegisterDate = DateTime.UtcNow,
+        };
+        admin.HashedPassword = new PasswordHasher<User>().HashPassword(admin, adminSettings.GetValue<string>("Password")!);
+        db.Users.Add(admin);
+        db.SaveChanges();
+    }
 }
 
 app.UseAuthentication();
