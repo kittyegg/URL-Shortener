@@ -32,7 +32,7 @@ namespace URL_Shortener.Controllers
         }
 
         // todo: добавить пагинацию
-        [HttpGet("by-user-id/{userId:long}")]
+        [HttpGet("byUserId/{userId:long}")]
         public async Task<IActionResult> GetByUserIdAsync(long userId)
         {
             var shortUrls = await _db.ShortUrls.Where(s => s.UserId == userId).ToListAsync();

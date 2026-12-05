@@ -19,7 +19,7 @@ namespace URL_Shortener.Controllers
             return Ok(clickInfo);
         }
 
-        [HttpGet("by-short-url/{shortUrlId:long}")]
+        [HttpGet("byShortUrl/{shortUrlId:long}")]
         public async Task<IActionResult> GetByShortUrlIdAsync(long shortUrlId)
         {
             var clickInfos = await _db.ClickInfos.Where(c => c.ShortUrlId == shortUrlId).ToListAsync();
