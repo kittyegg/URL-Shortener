@@ -1,4 +1,5 @@
 ﻿using URL_Shortener.Models;
+using URL_Shortener.Exceptions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +13,7 @@ namespace URL_Shortener.Services
         public async Task<string> RegisterAsync(string userName, string email, string password, CancellationToken cancellationToken = default)
         {
             if (await _db.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken) != null)
-                throw new Exception("This user already exists.");
+                throw new AuthException(email, "This user already exists.");
 
             var user = new User()
             {
@@ -32,11 +33,11 @@ namespace URL_Shortener.Services
         public async Task<string> LoginAsync(string email, string password, CancellationToken cancellationToken = default)
         {
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken) ??
-                throw new Exception("User not found.");
+                throw new AuthException(email, "User not found.");
 
             var res = new PasswordHasher<User>().VerifyHashedPassword(user, user.HashedPassword, password);
             if (res == PasswordVerificationResult.Failed)
-                throw new Exception("Incorrect password.");
+                throw new AuthException(email, "Incorrect password.");
 
             user.LastLoginDate = DateTime.UtcNow;
             await _db.SaveChangesAsync(cancellationToken);

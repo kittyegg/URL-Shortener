@@ -4,6 +4,8 @@ using URL_Shortener.DTO;
 using URL_Shortener.Enums;
 using URL_Shortener.Services;
 using URL_Shortener.Settings;
+using URL_Shortener.Responses;
+using URL_Shortener.Exceptions;
 
 namespace URL_Shortener.Controllers
 {
@@ -19,16 +21,20 @@ namespace URL_Shortener.Controllers
         public async Task<IActionResult> RegisterAsync(RegisterUserDTO dto)
         {
             if (_disableRegistration && !User.IsInRole(UserRoles.Admin))
-                return Forbid("Registration is disabled.");
+                return Forbid();
 
             try
             {
                 var jwt = await _userService.RegisterAsync(dto.Name, dto.Email, dto.Password);
                 return Ok(jwt);
             }
+            catch (AuthException ex)
+            {
+                return BadRequest(new AuthErrorResponse(ex.Email, ex.Message));
+            }
             catch
             {
-                return BadRequest("This user already exists.");
+                throw;
             }
         }
 
@@ -40,9 +46,13 @@ namespace URL_Shortener.Controllers
                 var jwt = await _userService.LoginAsync(dto.Email, dto.Password);
                 return Ok(jwt);
             }
+            catch (AuthException ex)
+            {
+                return BadRequest(new AuthErrorResponse(ex.Email, "Invalid email or password."));
+            }
             catch
             {
-                return BadRequest("Invalid email or password.");
+                throw;
             }
         }
     }
