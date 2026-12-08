@@ -10,7 +10,7 @@ using URL_Shortener.Enums;
 namespace URL_Shortener.Controllers
 {
     [ApiController]
-    [Route("shortUrl")]
+    [Route("api/[controller]")]
     public class ShortUrlController(AppDbContext db, Hashids hashids) : ControllerBase
     {
         private readonly AppDbContext _db = db;

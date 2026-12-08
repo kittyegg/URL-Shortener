@@ -5,8 +5,8 @@ using URL_Shortener.Services;
 namespace URL_Shortener.Controllers
 {
     [ApiController]
-    [Route("user")]
-    public class UserController(UserService userService) : ControllerBase
+    [Route("api/[controller]")]
+    public class AuthController(UserService userService) : ControllerBase
     {
         private readonly UserService _userService = userService;
 

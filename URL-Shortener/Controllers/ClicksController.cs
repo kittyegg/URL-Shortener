@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore;
 namespace URL_Shortener.Controllers
 {
     [ApiController]
-    [Route("clickInfo")]
-    public class ClickInfoController(AppDbContext db) : ControllerBase
+    [Route("api/[controller]")]
+    public class ClicksController(AppDbContext db) : ControllerBase
     {
         private readonly AppDbContext _db = db;
 
