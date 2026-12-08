@@ -2,7 +2,7 @@
 
 namespace URL_Shortener.Responses
 {
-    public class UrlClicks
+    public class UrlClicksResponse
     {
         public IEnumerable<ClickInfo> Clicks { get; set; } = null!;
 

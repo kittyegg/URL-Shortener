@@ -22,7 +22,7 @@ namespace URL_Shortener.Controllers
         }
 
         [HttpGet("byShortUrl/{shortUrlId:long}")]
-        public async Task<ActionResult<UrlClicks>> GetByShortUrlIdAsync(
+        public async Task<ActionResult<UrlClicksResponse>> GetByShortUrlIdAsync(
             [FromRoute] long shortUrlId,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 10,
@@ -38,7 +38,7 @@ namespace URL_Shortener.Controllers
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);
 
-            return Ok(new UrlClicks
+            return Ok(new UrlClicksResponse
             {
                 Clicks = clickInfos,
                 Page = page,
