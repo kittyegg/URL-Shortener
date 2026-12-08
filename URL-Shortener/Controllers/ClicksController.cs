@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using URL_Shortener.Models;
+using URL_Shortener.Responses;
 
 namespace URL_Shortener.Controllers
 {
@@ -10,9 +12,9 @@ namespace URL_Shortener.Controllers
         private readonly AppDbContext _db = db;
 
         [HttpGet("{id:long}", Name = nameof(GetClickInfoByIdAsync))]
-        public async Task<IActionResult> GetClickInfoByIdAsync(long id)
+        public async Task<ActionResult<ClickInfo>> GetClickInfoByIdAsync(long id, CancellationToken cancellationToken = default)
         {
-            var clickInfo = await _db.ClickInfos.FindAsync(id);
+            var clickInfo = await _db.ClickInfos.FindAsync(id, cancellationToken);
             if (clickInfo == null)
                 return NotFound();
 
@@ -20,11 +22,28 @@ namespace URL_Shortener.Controllers
         }
 
         [HttpGet("byShortUrl/{shortUrlId:long}")]
-        public async Task<IActionResult> GetByShortUrlIdAsync(long shortUrlId)
+        public async Task<ActionResult<UrlClicks>> GetByShortUrlIdAsync(
+            [FromRoute] long shortUrlId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10,
+            CancellationToken cancellationToken = default
+        )
         {
-            var clickInfos = await _db.ClickInfos.Where(c => c.ShortUrlId == shortUrlId).ToListAsync();
+            page = Math.Max(page, 1);
+            pageSize = Math.Clamp(pageSize, 1, 100);
 
-            return Ok(clickInfos);
+            var clickInfos = await _db.ClickInfos
+                .Where(c => c.ShortUrlId == shortUrlId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return Ok(new UrlClicks
+            {
+                Clicks = clickInfos,
+                Page = page,
+                Count = clickInfos.Count
+            });
         }
     }
 }
