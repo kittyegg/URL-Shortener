@@ -66,6 +66,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.Map("/", async context => context.Response.Redirect("/swagger"));
 }
 
 app.UseSwagger();
