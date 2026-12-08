@@ -37,7 +37,7 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddSingleton<HashidsNet.Hashids>();
 
-builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtService>();
 
 var authSettings = builder.Configuration.GetSection("AuthSettings");

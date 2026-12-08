@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace URL_Shortener.Services
 {
-    public class UserService(AppDbContext db, JwtService jwtService)
+    public class AuthService(AppDbContext db, JwtService jwtService)
     {
         private readonly AppDbContext _db = db;
         private readonly JwtService _jwtService = jwtService;

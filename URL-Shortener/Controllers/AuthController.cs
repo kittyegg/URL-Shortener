@@ -11,9 +11,9 @@ namespace URL_Shortener.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController(UserService userService, IOptions<AuthSettings> authSettings) : ControllerBase
+    public class AuthController(AuthService userService, IOptions<AuthSettings> authSettings) : ControllerBase
     {
-        private readonly UserService _userService = userService;
+        private readonly AuthService _userService = userService;
 
         private readonly bool _disableRegistration = authSettings.Value.DisableRegistration;
 
