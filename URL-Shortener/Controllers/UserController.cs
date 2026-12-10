@@ -37,8 +37,8 @@ namespace URL_Shortener.Controllers
             return Ok(new { page, count = users.Count, users });
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUserAsync(int id, CancellationToken cancellationToken = default)
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteUserAsync(long id, CancellationToken cancellationToken = default)
         {
             if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
                 return Forbid();
