@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using URL_Shortener.Models;
 using URL_Shortener.Responses;
@@ -14,7 +15,7 @@ namespace URL_Shortener.Controllers
         [HttpGet("{id:long}", Name = nameof(GetClickInfoByIdAsync))]
         public async Task<ActionResult<ClickInfo>> GetClickInfoByIdAsync(long id, CancellationToken cancellationToken = default)
         {
-            var clickInfo = await _db.ClickInfos.FindAsync(id, cancellationToken);
+            var clickInfo = await _db.ClickInfos.FindAsync([id], cancellationToken);
             if (clickInfo == null)
                 return NotFound();
 
@@ -44,6 +45,28 @@ namespace URL_Shortener.Controllers
                 Page = page,
                 Count = clickInfos.Count
             });
+        }
+
+        [Authorize]
+        [HttpDelete("byShortUrl/{shortUrlId:long}")]
+        public async Task<ActionResult> DeleteByShortUrlIdAsync(
+            [FromRoute] long shortUrlId,
+            CancellationToken cancellationToken = default
+        )
+        {
+            var shortUrl = await _db.ShortUrls.FindAsync([shortUrlId], cancellationToken);
+            if (shortUrl == null)
+                return NotFound();
+            if (!User.IsAdminOrOwner(shortUrl.UserId))
+                return Forbid();
+
+            await _db.ClickInfos
+                .Where(c => c.ShortUrlId == shortUrlId)
+                .ExecuteDeleteAsync(cancellationToken);
+
+            await _db.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
         }
     }
 }
