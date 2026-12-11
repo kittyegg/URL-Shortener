@@ -6,37 +6,29 @@ using URL_Shortener.Enums;
 
 namespace URL_Shortener.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class UserController(AppDbContext db) : ControllerBase
     {
-        [HttpGet]
-        [Authorize(Roles = UserRoles.Admin)]
-        public async Task<IActionResult> GetAsync(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 10,
-            CancellationToken cancellationToken = default
-        )
+        [HttpGet("{id:long}")]
+        public async Task<IActionResult> GetAsync(long id, CancellationToken cancellationToken = default)
         {
-            page = Math.Max(page, 1);
-            pageSize = Math.Clamp(pageSize, 1, 100);
-            var users = await db.Users
-                .AsNoTracking()
-                .OrderByDescending(u => u.Id)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(u => new
-                {
-                    u.Id,
-                    u.Name,
-                    u.Email,
-                    u.RegisterDate,
-                    u.LastLoginDate
-                })
-                .ToListAsync(cancellationToken);
+            if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
+                return Forbid();
 
-            return Ok(new { page, count = users.Count, users });
+            var user = await db.Users.FindAsync([id], cancellationToken);
+            if (user == null)
+                return NotFound();
+
+            return Ok(new
+            {
+                user.Id,
+                user.Name,
+                user.Email,
+                user.RegisterDate,
+                user.LastLoginDate
+            });
         }
 
         [HttpDelete("{id:long}")]
@@ -50,5 +42,7 @@ namespace URL_Shortener.Controllers
 
             return NoContent();
         }
+
+        // todo: add update user endpoint
     }
 }
