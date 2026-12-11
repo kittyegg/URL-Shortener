@@ -31,6 +31,8 @@ namespace URL_Shortener.Controllers
             if (userId <= 0)
             {
                 response.ShortUrls = await _db.ShortUrls
+                    .AsNoTracking()
+                    .OrderByDescending(s => s.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken);
@@ -38,7 +40,9 @@ namespace URL_Shortener.Controllers
             else
             {
                 response.ShortUrls = await _db.ShortUrls
+                    .AsNoTracking()
                     .Where(s => s.UserId == userId)
+                    .OrderByDescending(s => s.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
                     .ToListAsync(cancellationToken);
@@ -51,7 +55,7 @@ namespace URL_Shortener.Controllers
         [HttpGet("{id:long}", Name = nameof(GetShortUrlByIdAsync))]
         public async Task<ActionResult<ShortUrl>> GetShortUrlByIdAsync(long id, CancellationToken cancellationToken = default)
         {
-            var shortUrl = await _db.ShortUrls.FindAsync(id, cancellationToken);
+            var shortUrl = await _db.ShortUrls.FindAsync([id], cancellationToken);
             if (shortUrl == null)
                 return NotFound();
 
@@ -81,7 +85,7 @@ namespace URL_Shortener.Controllers
         [Authorize]
         public async Task<IActionResult> UpdateShortUrlAsync(long id, UpdateShortUrlDto dto, CancellationToken cancellationToken = default)
         {
-            var shortUrl = await _db.ShortUrls.FindAsync(id, cancellationToken);
+            var shortUrl = await _db.ShortUrls.FindAsync([id], cancellationToken);
             if (shortUrl == null)
                 return NotFound("Short URL not found");
 
@@ -108,7 +112,7 @@ namespace URL_Shortener.Controllers
         [Authorize]
         public async Task<IActionResult> DeleteShortUrlByIdAsync(long id, CancellationToken cancellationToken = default)
         {
-            var shortUrl = await _db.ShortUrls.FindAsync(id, cancellationToken);
+            var shortUrl = await _db.ShortUrls.FindAsync([id], cancellationToken);
             if (shortUrl == null)
                 return NotFound();
 

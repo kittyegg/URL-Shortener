@@ -34,7 +34,9 @@ namespace URL_Shortener.Controllers
             pageSize = Math.Clamp(pageSize, 1, 100);
 
             var clickInfos = await _db.ClickInfos
+                .AsNoTracking()
                 .Where(c => c.ShortUrlId == shortUrlId)
+                .OrderByDescending(c => c.ClickDateTime)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);

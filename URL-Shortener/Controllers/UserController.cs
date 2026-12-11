@@ -22,6 +22,8 @@ namespace URL_Shortener.Controllers
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
             var users = await db.Users
+                .AsNoTracking()
+                .OrderByDescending(u => u.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Select(u => new
