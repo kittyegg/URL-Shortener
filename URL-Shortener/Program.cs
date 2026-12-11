@@ -40,8 +40,12 @@ builder.Services.AddSingleton<HashidsNet.Hashids>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtService>();
 
-var authSettings = builder.Configuration.GetSection("AuthSettings");
-builder.Services.Configure<AuthSettings>(authSettings);
+var authSettings = builder.Configuration.GetSection(nameof(AuthSettings));
+builder.Services
+    .Configure<AuthSettings>(authSettings)
+    .Configure<CloudflareTurnstileSettings>(builder.Configuration.GetSection(CloudflareTurnstileSettings.SECTION_NAME));
+
+builder.Services.AddHttpClient<TurnstileService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o => o.TokenValidationParameters = new()
@@ -71,6 +75,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseStaticFiles();
 
 using (var scope = app.Services.CreateScope())
 {

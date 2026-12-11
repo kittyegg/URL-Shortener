@@ -11,9 +11,10 @@ namespace URL_Shortener.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController(AuthService userService, IOptions<AuthSettings> authSettings) : ControllerBase
+    public class AuthController(AuthService userService, TurnstileService turnstileService, IOptions<AuthSettings> authSettings) : ControllerBase
     {
         private readonly AuthService _userService = userService;
+        private readonly TurnstileService _turnstile = turnstileService;
 
         private readonly bool _disableRegistration = authSettings.Value.DisableRegistration;
 
@@ -22,6 +23,9 @@ namespace URL_Shortener.Controllers
         {
             if (_disableRegistration && !User.IsInRole(UserRoles.Admin))
                 return Forbid();
+
+            if (!await VerifyAsync(dto.CaptchaToken))
+                return BadRequest(new { error = "Invalid Turnstile token." });
 
             try
             {
@@ -41,6 +45,9 @@ namespace URL_Shortener.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> LoginAsync(LoginUserDTO dto)
         {
+            if (!await VerifyAsync(dto.CaptchaToken))
+                return BadRequest(new { error = "Invalid Turnstile token." });
+
             try
             {
                 var jwt = await _userService.LoginAsync(dto.Email, dto.Password);
@@ -53,6 +60,18 @@ namespace URL_Shortener.Controllers
             catch
             {
                 throw;
+            }
+        }
+
+        private async Task<bool> VerifyAsync(string token, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await _turnstile.VerifyTokenAsync(token, cancellationToken);
+            }
+            catch
+            {
+                return false;
             }
         }
     }
