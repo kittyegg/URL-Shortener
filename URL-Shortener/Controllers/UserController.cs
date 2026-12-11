@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using URL_Shortener.DTO;
 using URL_Shortener.Enums;
+using URL_Shortener.Models;
 
 namespace URL_Shortener.Controllers
 {
@@ -43,6 +46,36 @@ namespace URL_Shortener.Controllers
             return NoContent();
         }
 
-        // todo: add update user endpoint
+        [HttpPatch("{id:long}")]
+        public async Task<IActionResult> UpdateUserAsync(long id, UpdateUserDTO dto, CancellationToken cancellationToken = default)
+        {
+            if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
+                return Forbid();
+
+            var user = await db.Users.FindAsync([id], cancellationToken);
+            if (user == null)
+                return NotFound();
+
+            if (!string.IsNullOrWhiteSpace(dto.Name))
+                user.Name = dto.Name;
+
+            if (!string.IsNullOrWhiteSpace(dto.Email))
+                user.Email = dto.Email;
+
+            if (!string.IsNullOrWhiteSpace(dto.Password))
+                user.HashedPassword = new PasswordHasher<User>().HashPassword(user, dto.Password);
+
+
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Ok(new
+            {
+                user.Id,
+                user.Name,
+                user.Email,
+                user.RegisterDate,
+                user.LastLoginDate
+            });
+        }
     }
 }
