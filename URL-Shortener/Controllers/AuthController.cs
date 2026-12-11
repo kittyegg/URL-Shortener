@@ -17,6 +17,7 @@ namespace URL_Shortener.Controllers
         private readonly TurnstileService _turnstile = turnstileService;
 
         private readonly bool _disableRegistration = authSettings.Value.DisableRegistration;
+        private readonly TimeSpan _tokenExpires = authSettings.Value.Expires;
 
         [HttpPost("register")]
         public async Task<IActionResult> RegisterAsync(RegisterUserDTO dto)
@@ -30,6 +31,8 @@ namespace URL_Shortener.Controllers
             try
             {
                 var jwt = await _userService.RegisterAsync(dto.Name, dto.Email, dto.Password);
+                SetJwtCookie(jwt);
+
                 return Ok(jwt);
             }
             catch (AuthException ex)
@@ -51,6 +54,8 @@ namespace URL_Shortener.Controllers
             try
             {
                 var jwt = await _userService.LoginAsync(dto.Email, dto.Password);
+                SetJwtCookie(jwt);
+
                 return Ok(jwt);
             }
             catch (AuthException ex)
@@ -73,6 +78,17 @@ namespace URL_Shortener.Controllers
             {
                 return false;
             }
+        }
+
+        private void SetJwtCookie(string jwt)
+        {
+            Response.Cookies.Append("access_token", jwt, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTimeOffset.UtcNow.Add(_tokenExpires)
+            });
         }
     }
 }

@@ -1,11 +1,10 @@
-﻿var captchaToken = null;
+﻿let captchaToken = null;
 
 function onCaptchaSuccess(token) {
-    //document.getElementById("captchaToken").value = token;
     captchaToken = token;
 }
 
-function formListener(form, apiEndpoint, jwtElementId) {
+function formListener(form, apiEndpoint) {
     return async (event) => {
         event.preventDefault();
 
@@ -27,10 +26,8 @@ function formListener(form, apiEndpoint, jwtElementId) {
 
             if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
-            const result = await response.text();
-            const jwtElement = document.getElementById(jwtElementId);
-            if (jwtElement)
-                jwtElement.textContent = `JWT: ${result}`;
+            document.getElementById("status").textContent = "Success! Redirecting...";
+            window.location.href = "/";
         } catch (error) {
             console.error(error);
 
@@ -42,8 +39,8 @@ function formListener(form, apiEndpoint, jwtElementId) {
 
 const loginForm = document.getElementById("loginForm");
 if (loginForm)
-    loginForm.addEventListener("submit", formListener(loginForm, "/api/auth/login", "jwt"));
+    loginForm.addEventListener("submit", formListener(loginForm, "/api/auth/login"));
 
 const registerForm = document.getElementById("registerForm");
 if (registerForm)
-    registerForm.addEventListener("submit", formListener(registerForm, "/api/auth/register", "jwt"));
+    registerForm.addEventListener("submit", formListener(registerForm, "/api/auth/register"));
